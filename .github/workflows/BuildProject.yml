@@ -94,7 +94,7 @@ jobs:
           echo "<details><summary>Click to view dashboard HTML</summary>" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo '```html' >> $GITHUB_STEP_SUMMARY
-          cat ${{ steps.read-name.outputs.name }}/test-dashboard.html >> $GITHUB_STEP_SUMMARY
+          cat test-dashboard.html >> $GITHUB_STEP_SUMMARY     # ⭐ FIXED: correct path
           echo '```' >> $GITHUB_STEP_SUMMARY
           echo "</details>" >> $GITHUB_STEP_SUMMARY
 
