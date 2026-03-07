@@ -12,48 +12,87 @@ permissions:
   actions: read
 
 jobs:
+
+  # ---------------------------------------------------------
+  # 🏗️ BUILD JOB
+  # Builds the PipelineTesting project and uploads the output
+  # ---------------------------------------------------------
   build:
     runs-on: ubuntu-latest
+
     steps:
+
+      # ---------------------------------------------------------
+      # 📥 Checkout Main Repository
+      # ---------------------------------------------------------
       - name: Checkout main repo
         uses: actions/checkout@v4
 
+      # ---------------------------------------------------------
+      # ⚙️ Setup .NET
+      # ---------------------------------------------------------
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
+      # ---------------------------------------------------------
+      # 🏗️ Build PipelineTesting Project
+      # ---------------------------------------------------------
       - name: Build project
         run: dotnet build PipelineTesting/PipelineTesting.csproj --configuration Release
 
+      # ---------------------------------------------------------
+      # 📤 Upload Build Output
+      # ---------------------------------------------------------
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: build-output
           path: ./bin/Release
 
+  # ---------------------------------------------------------
+  # 🧪 TEST JOB (Reusable Workflow)
+  # Calls the SwagLabsAutomationFramework PR workflow
+  # ---------------------------------------------------------
   test:
     needs: build
     uses: ThommCroft/SwagLabsAutomationFramework/.github/workflows/pull-request-build.yml@main
+
     with:
       build-artifact: build-output
+
     secrets:
       SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
       SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
       EMAIL_RECIPIENTS: ${{ secrets.EMAIL_RECIPIENTS }}
 
+  # ---------------------------------------------------------
+  # 📦 PUBLISH TEST RESULTS
+  # Downloads the test artifacts returned by the reusable workflow
+  # and re-uploads them so they appear in THIS workflow run
+  # ---------------------------------------------------------
   publish-test-results:
     needs: test
     runs-on: ubuntu-latest
+
     steps:
+
+      # ---------------------------------------------------------
+      # 📥 Download Test Results from Reusable Workflow
+      # ---------------------------------------------------------
       - name: Download test results from reusable workflow
         uses: actions/download-artifact@v4
         with:
           name: ${{ needs.test.outputs.test-artifact-name }}
 
+      # ---------------------------------------------------------
+      # 📤 Upload Test Results to This Workflow
+      # Ensures TRX, screenshots, traces, dashboard appear here
+      # ---------------------------------------------------------
       - name: Upload test results to caller workflow
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: ${{ needs.test.outputs.test-artifact-name }}
-
+          
