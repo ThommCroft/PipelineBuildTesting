@@ -20,17 +20,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      # ---------------------------------------------------------
+      # 📥 Checkout Main Repository
+      # ---------------------------------------------------------
       - name: Checkout main repo
         uses: actions/checkout@v4
 
+      # ---------------------------------------------------------
+      # ⚙️ Setup .NET
+      # ---------------------------------------------------------
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
 
+      # ---------------------------------------------------------
+      # 🏗️ Build PipelineTesting Project
+      # ---------------------------------------------------------
       - name: Build project
         run: dotnet build PipelineTesting/PipelineTesting.csproj --configuration Release
 
+      # ---------------------------------------------------------
+      # 📤 Upload Build Output
+      # ---------------------------------------------------------
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -58,13 +71,51 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+
+      # ---------------------------------------------------------
+      # 🟦 DEBUG 1 — Print output received from reusable workflow
+      # ---------------------------------------------------------
+      - name: Debug — print output from reusable workflow
+        run: |
+          echo "=== OUTPUT RECEIVED FROM REUSABLE WORKFLOW ==="
+          echo "needs.test.outputs.test-artifact-name:"
+          echo "${{ needs.test.outputs.test-artifact-name }}"
+
+      # ---------------------------------------------------------
+      # 📥 Download Test Results
+      # ---------------------------------------------------------
       - name: Download test results from reusable workflow
         uses: actions/download-artifact@v4
         with:
           name: ${{ needs.test.outputs.test-artifact-name }}
 
+      # ---------------------------------------------------------
+      # 🟦 DEBUG 2 — List downloaded files
+      # ---------------------------------------------------------
+      - name: Debug — list downloaded files
+        run: |
+          echo "=== DOWNLOADED ARTIFACT CONTENTS ==="
+          ls -R .
+
+      # ---------------------------------------------------------
+      # 🟦 DEBUG 3 — Confirm upload path exists
+      # ---------------------------------------------------------
+      - name: Debug — confirm upload path exists
+        run: |
+          echo "=== CHECKING UPLOAD PATH ==="
+          if [ -d "${{ needs.test.outputs.test-artifact-name }}" ]; then
+            echo "Directory exists."
+            ls -R "${{ needs.test.outputs.test-artifact-name }}"
+          else
+            echo "Directory DOES NOT exist."
+          fi
+
+      # ---------------------------------------------------------
+      # 📤 Upload Test Results
+      # ---------------------------------------------------------
       - name: Upload test results to caller workflow
         uses: actions/upload-artifact@v4
         with:
           name: test-results
           path: ${{ needs.test.outputs.test-artifact-name }}
+
