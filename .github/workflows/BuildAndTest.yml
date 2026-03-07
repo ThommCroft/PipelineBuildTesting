@@ -1,13 +1,9 @@
-# This workflow will build a .NET project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-net
-
 name: Build and Test
 
 on:
   push:
     branches: [ main ]
 
-  # Allow manual runs from the Actions tab
   workflow_dispatch:
 
 permissions:
@@ -45,3 +41,18 @@ jobs:
       SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
       SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
       EMAIL_RECIPIENTS: ${{ secrets.EMAIL_RECIPIENTS }}
+
+  publish-test-results:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download test results from reusable workflow
+        uses: actions/download-artifact@v4
+        with:
+          name: pr-test-results
+
+      - name: Upload test results to caller workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: pr-test-results
