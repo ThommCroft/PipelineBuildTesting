@@ -41,3 +41,7 @@ jobs:
     uses: ThommCroft/SwagLabsAutomationFramework/.github/workflows/pull-request-build.yml@main
     with:
       build-artifact: build-output
+    secrets:
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_RECIPIENTS: ${{ secrets.EMAIL_RECIPIENTS }}
