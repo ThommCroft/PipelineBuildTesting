@@ -55,7 +55,7 @@ jobs:
   # ---------------------------------------------------------
   test:
     needs: build
-    uses: ThommCroft/SwagLabsAutomationFramework/.github/workflows/pull-request-build.yml@main
+    uses: ThommCroft/SwagLabsAutomationFramework/.github/workflows/BuildTests.yml@main
     with:
       build-artifact: build-output
     secrets:
@@ -118,4 +118,3 @@ jobs:
         with:
           name: test-results
           path: ${{ needs.test.outputs.test-artifact-name }}
-
