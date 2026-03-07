@@ -55,7 +55,7 @@ jobs:
   # ---------------------------------------------------------
   test:
     needs: build
-    uses: ThommCroft/SwagLabsAutomationFramework/.github/workflows/BuildTests.yml@main
+    uses: ThommCroft/SwagLabsAutomationFramework/.github/workflows/run-reusable-tests.yml@main
     with:
       build-artifact: build-output
     secrets:
