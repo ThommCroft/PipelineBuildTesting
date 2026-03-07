@@ -59,33 +59,34 @@ jobs:
 
     steps:
 
-      - name: Debug — print output from reusable workflow
-        run: |
-          echo "=== OUTPUT RECEIVED FROM REUSABLE WORKFLOW ==="
-          echo "${{ needs.test.outputs.test-artifact-name }}"
-
-      - name: Download test results from reusable workflow
+      # ---------------------------------------------------------
+      # 📥 Download the artifact name file
+      # ---------------------------------------------------------
+      - name: Download artifact name
         uses: actions/download-artifact@v4
         with:
-          name: ${{ needs.test.outputs.test-artifact-name }}
+          name: test-artifact-name
 
-      - name: Debug — list downloaded files
-        run: |
-          echo "=== DOWNLOADED ARTIFACT CONTENTS ==="
-          ls -R .
+      # ---------------------------------------------------------
+      # 📖 Read the artifact name into an output
+      # ---------------------------------------------------------
+      - name: Read artifact name
+        id: read-name
+        run: echo "name=$(cat artifact-name.txt)" >> $GITHUB_OUTPUT
 
-      - name: Debug — confirm upload path exists
-        run: |
-          echo "=== CHECKING UPLOAD PATH ==="
-          if [ -d "${{ needs.test.outputs.test-artifact-name }}" ]; then
-            echo "Directory exists."
-            ls -R "${{ needs.test.outputs.test-artifact-name }}"
-          else
-            echo "Directory DOES NOT exist."
-          fi
+      # ---------------------------------------------------------
+      # 📥 Download test results using the name from the file
+      # ---------------------------------------------------------
+      - name: Download test results
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.read-name.outputs.name }}
 
+      # ---------------------------------------------------------
+      # 📤 Upload final test results
+      # ---------------------------------------------------------
       - name: Upload test results to caller workflow
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: ${{ needs.test.outputs.test-artifact-name }}
+          path: ${{ steps.read-name.outputs.name }}
