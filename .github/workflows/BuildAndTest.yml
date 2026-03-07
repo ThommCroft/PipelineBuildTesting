@@ -49,10 +49,10 @@ jobs:
       - name: Download test results from reusable workflow
         uses: actions/download-artifact@v4
         with:
-          name: pr-test-results
+          name: ${{ needs.test.outputs.test-artifact-name }}
 
       - name: Upload test results to caller workflow
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: pr-test-results
+          path: ${{ needs.test.outputs.test-artifact-name }}
