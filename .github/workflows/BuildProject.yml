@@ -1,4 +1,4 @@
-name: Build and Test
+name: Build Project
 
 on:
   push:
@@ -81,22 +81,6 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: ${{ steps.read-name.outputs.name }}
-
-      # ---------------------------------------------------------
-      # 📊 Add dashboard to workflow summary
-      # ---------------------------------------------------------
-      - name: Add dashboard to summary
-        run: |
-          echo "## 📊 Test Dashboard" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "The full HTML dashboard is included in the artifact: **${{ steps.read-name.outputs.name }}**" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "<details><summary>Click to view dashboard HTML</summary>" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo '```html' >> $GITHUB_STEP_SUMMARY
-          cat test-dashboard.html >> $GITHUB_STEP_SUMMARY     # ⭐ FIXED: correct path
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          echo "</details>" >> $GITHUB_STEP_SUMMARY
 
       # ---------------------------------------------------------
       # 📤 Upload final test results
